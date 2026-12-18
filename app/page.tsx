@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import HomeClient from "./components/HomeClient";
-import { getHeadshot, getHomepagePhotos } from "./lib/cloudinary";
+import { getHeadshotFolder, getHomepagePhotos } from "./lib/cloudinary";
 
 export const revalidate = 3600;
 
@@ -20,6 +20,9 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const [homepagePhotos, headshot] = await Promise.all([getHomepagePhotos(), getHeadshot()]);
-  return <HomeClient homepagePhotos={homepagePhotos} headshot={headshot} />;
+  const [homepagePhotos, { headshot, homeHero }] = await Promise.all([
+    getHomepagePhotos(),
+    getHeadshotFolder(),
+  ]);
+  return <HomeClient homepagePhotos={homepagePhotos} headshot={headshot} homeHero={homeHero} />;
 }

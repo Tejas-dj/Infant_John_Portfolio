@@ -116,17 +116,25 @@ export const getHomepagePhotos = unstable_cache(
   { revalidate: 3600 }
 );
 
-// Returns the public ID of the About-section portrait (first image in the Headshot folder)
-export const getHeadshot = unstable_cache(
-  async (): Promise<string | null> => {
-    if (!isCloudinaryConfigured()) return null;
+// The Headshot folder holds two images: the home hero background, whose display name starts
+// with "Home_page", and the About-section portrait (any other image in the folder).
+export const getHeadshotFolder = unstable_cache(
+  async (): Promise<{ headshot: string | null; homeHero: string | null }> => {
+    if (!isCloudinaryConfigured()) return { headshot: null, homeHero: null };
     const result = await cloudinary.api.resources_by_asset_folder(assetFolder('Headshot'), {
       resource_type: 'image',
-      max_results: 1,
+      max_results: 10,
     });
-    return (result.resources[0]?.public_id as string | undefined) ?? null;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const resources: any[] = result.resources;
+    const isHomeHero = (r: { display_name?: string; public_id: string }) =>
+      /^home_?page/i.test(r.display_name || r.public_id);
+    return {
+      headshot: (resources.find((r) => !isHomeHero(r))?.public_id as string | undefined) ?? null,
+      homeHero: (resources.find(isHomeHero)?.public_id as string | undefined) ?? null,
+    };
   },
-  ['cloudinary-headshot-v1'],
+  ['cloudinary-headshot-v2'],
   { revalidate: 3600 }
 );
 

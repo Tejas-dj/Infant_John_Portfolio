@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useEffect, useState } from "react";
+import { useRef } from "react";
 import Link from "next/link";
 import { motion, useScroll, useTransform, type Variants } from "framer-motion";
+import { CldImage } from "next-cloudinary";
 import MagneticButton from "./MagneticButton";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -17,20 +18,16 @@ const rise: Variants = {
   show: { opacity: 1, y: 0, transition: { duration: 0.85, ease: EASE } },
 };
 
-export default function HomeHero() {
+// `image` is a Cloudinary public ID: the "Home_page…" image in the Headshot folder
+export default function HomeHero({ image }: { image: string | null }) {
   const sectionRef = useRef<HTMLElement>(null);
-  const [isMounted, setIsMounted] = useState(false);
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end start"],
   });
   
-  // Parallax the video container a bit slower than scroll
+  // Parallax the background image a bit slower than scroll
   const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
   // Fade out text as we scroll down
   const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
@@ -51,21 +48,20 @@ export default function HomeHero() {
           style={{ y: bgY }}
           className="absolute inset-0 w-full h-full scale-[1.1]"
         >
-          {/* Video Background */}
-          {isMounted && (
-            <video
-              autoPlay
-              muted
-              loop
-              playsInline
-              className="absolute inset-0 w-full h-full object-cover"
-              poster="https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&q=80"
-            >
-              <source
-                src="https://cdn.coverr.co/videos/coverr-camera-focusing-on-a-subject-4318/1080p.mp4"
-                type="video/mp4"
-              />
-            </video>
+          {/* Photo Background — the page's largest image, so it is preloaded */}
+          {image && (
+            <CldImage
+              src={image}
+              alt="A saddled horse standing in a meadow under an evening sky, photographed by Infant John A"
+              fill
+              sizes="100vw"
+              format="auto"
+              quality="auto"
+              crop="fill"
+              gravity="auto"
+              preload
+              className="object-cover"
+            />
           )}
 
           {/* Dark Overlay for Text Legibility */}

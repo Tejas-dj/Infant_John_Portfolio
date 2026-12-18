@@ -50,9 +50,11 @@ const CURATED_ORDER = [4, 2, 5, 1, 8, 3, 6, 7];
 export default function HomeClient({
   homepagePhotos,
   headshot,
+  homeHero,
 }: {
   homepagePhotos: string[];
   headshot: string | null;
+  homeHero: string | null;
 }) {
   const curatedItems = curatedMeta.map((item, i) => ({
     ...item,
@@ -105,7 +107,7 @@ export default function HomeClient({
 
   return (
     <div ref={containerRef} className="relative">
-      <HomeHero />
+      <HomeHero image={homeHero} />
 
       <div className="relative z-20 bg-canvas text-charcoal">
 
